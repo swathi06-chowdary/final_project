@@ -5,9 +5,46 @@ Created on Tue Oct 29 19:51:37 2019
 @author: Lenovo
 """
 
-import dlib
 import sys
-import cv2
+import os
+
+# Friendly import checks: give a clear message when required native packages
+# like `dlib` or `cv2` are missing — this helps GUI users who otherwise see
+# a raw traceback in a messagebox.
+try:
+    import dlib
+except ModuleNotFoundError:
+    try:
+        import tkinter as _tk
+        from tkinter import messagebox as _mb
+        _mb.showerror("Missing dependency", (
+            "The required Python package 'dlib' is not installed.\n\n"
+            "Recommended fixes:\n"
+            " - Use conda: `conda install -c conda-forge dlib`\n"
+            " - Or install Visual Studio Build Tools and run:\n"
+            "     python -m pip install cmake\n"
+            "     python -m pip install dlib\n\n"
+            "If pip build fails on Windows, consider using a prebuilt wheel from:\n"
+            "  https://www.lfd.uci.edu/~gohlke/pythonlibs/"))
+    except Exception:
+        print("Missing dependency: dlib. Install with conda or pip (requires build tools).")
+    sys.exit(1)
+
+try:
+    import cv2
+except ModuleNotFoundError:
+    try:
+        import tkinter as _tk
+        from tkinter import messagebox as _mb
+        _mb.showerror("Missing dependency", (
+            "The required Python package 'opencv-python' (module 'cv2') is not installed.\n\n"
+            "Recommended fixes:\n"
+            " - Use conda: `conda install -c conda-forge opencv`\n"
+            " - Or use pip: `python -m pip install opencv-python`\n\n"
+            "After installing, re-run the application."))
+    except Exception:
+        print("Missing dependency: opencv-python (cv2). Install with pip or conda.")
+    sys.exit(1)
 import time
 import numpy as np
 from scipy.spatial import distance as dist
@@ -25,7 +62,25 @@ thresh = 0.27
 # IMPORTANT: You must download the shape_predictor_68_face_landmarks.dat file from
 # https://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2
 # and place it in the 'models' folder
-modelPath = "models/shape_predictor_68_face_landmarks.dat"
+def resolve_shape_predictor_path():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    candidate_paths = [
+        os.path.join(base_dir, "models", "shape_predictor_68_face_landmarks.dat"),
+        os.path.join(base_dir, "models", "shape_predictor_68_face_landmarks (1).dat"),
+    ]
+
+    for candidate in candidate_paths:
+        if os.path.exists(candidate):
+            return candidate
+
+    raise RuntimeError(
+        "Unable to open models/shape_predictor_68_face_landmarks.dat. "
+        "Download the file from https://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2 "
+        "and place it inside the models folder."
+    )
+
+
+modelPath = resolve_shape_predictor_path()
 sound_path = "alarm.wav"
 
 detector = dlib.get_frontal_face_detector()

@@ -55,6 +55,11 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```bash
    pip install -r requirements.txt
    ```
+  On Windows, `requirements.txt` uses the prebuilt `dlib-bin` package so you
+  do not need to compile `dlib` locally. To verify the Python environment:
+  ```bash
+  python scripts\check_requirements.py
+  ```
 3. **Download the model:**
 
     The dlib facial landmark model is required for blink detection. Download it from the link below, unzip it, and place the `shape_predictor_68_face_landmarks.dat` file inside the `/models` directory.

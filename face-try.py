@@ -5,8 +5,25 @@ Created on Sun Dec 29 18:48:12 2019
 @author: Lenovo
 """
 import os
-import cv2
 import sys
+
+# Friendly import checks: show a GUI error if `cv2` is missing so users
+# running the app from the GUI see actionable guidance instead of a stacktrace.
+try:
+    import cv2
+except ModuleNotFoundError as e:
+    try:
+        import tkinter as _tk
+        from tkinter import messagebox as _mb
+        _mb.showerror("Missing dependency", (
+            "The required Python package 'opencv-python' (module 'cv2') is not installed.\n\n"
+            "Recommended fixes:\n"
+            " - Use conda: `conda install -c conda-forge opencv`\n"
+            " - Or use pip: `python -m pip install opencv-python`\n\n"
+            "After installing, re-run the application."))
+    except Exception:
+        print("Missing dependency: opencv-python (cv2). Install with pip or conda.")
+    sys.exit(1)
 
 # Load Haar cascade
 #Absolute path
